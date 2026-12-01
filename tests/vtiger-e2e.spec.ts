@@ -1,4 +1,8 @@
 import { test, expect } from '@playwright/test';
+import { LoginPage } from '../pages/loginPage';
+import { LeadPage } from '../pages/leadPage';
+import { loginData } from '../test-data/loginData';
+import { leadData } from '../test-data/leadData';
 
 test('Vtiger CRM - Lead End to End Workflow', async ({ page }) => {
 
@@ -6,15 +10,15 @@ test('Vtiger CRM - Lead End to End Workflow', async ({ page }) => {
     // 1. LOGIN
     // =====================================================
 
-    await page.goto('http://localhost:100/');
+    const loginPage = new LoginPage(page);
 
-    await page.locator('//input[@name="user_name"]').fill('admin');
+    await loginPage.navigate();
 
-    await page.locator('//input[@name="user_password"]').fill('admin');
+    await loginPage.login(
+          loginData.username,
+          loginData.password
+);
 
-    await page.locator('//input[@name="Login"]').click();
-
-    // Verify successful login
     await expect(page).toHaveURL(/action=index/);
     await expect(page.locator('body')).toContainText('Welcome admin');
 
@@ -23,126 +27,72 @@ test('Vtiger CRM - Lead End to End Workflow', async ({ page }) => {
     // 2. CREATE LEAD
     // =====================================================
 
-    await page.getByText('New Lead').click();
+    const leadPage = new LeadPage(page);
 
-    // Test data
-    const lastName = 'Patil';
-    const company = 'Moneykarma';
-    const email = 'abc@xyz.com';
+    await leadPage.clickNewLead();
 
-    // Lead details
-    await page.locator('//select[@name="salutationtype"]').selectOption('Mr.');
-
-    await page.locator('//input[@name="lastname"]').fill(lastName);
-
-    await page.locator('//input[@name="company"]').fill(company);
-
-    await page.locator('//input[@name="phone"]').fill('020-234567');
-
-    await page.locator('//input[@name="mobile"]').fill('9803758501');
-
-    await page.locator('//input[@name="designation"]').fill('Director');
-
-    await page.locator('//input[@name="fax"]').fill('020-234568');
-
-    await page.locator('//input[@name="email"]').fill(email);
-
-    await page.locator('//select[@name="leadsource"]').selectOption({ label: 'Employee' });
-
-    await page.locator('//select[@name="industry"]').selectOption({ index: 2 });
-
-    await page.locator('//input[@name="website"]').fill('www.moneykarma.in');
-
-    await page.locator('//select[@name="leadstatus"]').selectOption('Cold');
-
-    await page.locator('//select[@name="rating"]').selectOption('Acquired');
-
-    await page.locator('//input[@value="T"]').click();
-
-    // Save
-    await page.locator('//input[@name="button"]').nth(2).click();
+    await leadPage.createLead(leadData);
 
 
     // =====================================================
     // 3. VALIDATE CREATED LEAD
     // =====================================================
 
-    await expect(page.locator("//td[text()='Last Name:']/following::td[1]")).toHaveText(lastName);
-
-    await expect(page.locator('//td[text()="Company:"]/following::td[1]')).toHaveText(company);
+    await leadPage.validateLead(leadData);
 
 
     // =====================================================
     // 4. SEARCH LEAD
     // =====================================================
 
-    await page.locator('//a[text()="Leads"]').nth(0).click();
-
-    await page.locator('//input[@name="lastname"]').nth(1).fill(lastName);
-
-    await page.locator('//input[@value="Search"]').nth(1).click();
+    await leadPage.searchLead(leadData.lastName);
 
 
     // =====================================================
     // 5. VALIDATE SEARCH RESULT
     // =====================================================
 
-    await expect(page.locator(`//td[text()="${company}"]`).last()).toBeVisible();
+    await leadPage.validateSearchResult(leadData.company);
 
 
     // =====================================================
     // 6. EDIT LEAD
     // =====================================================
 
-    await page.locator('//a[text()="edit"]').first().click();
-
-    const updatedCompany = 'Moneykarmadotcom';
-
-    await page.locator('//input[@name="company"]').fill(updatedCompany);
-
-    await page.locator('//input[@name="button"]').nth(2).click();
+    await leadPage.editLead(leadData.updatedCompany);
 
 
     // =====================================================
     // 7. SEARCH UPDATED LEAD
     // =====================================================
 
-    await page.locator('//input[@name="lastname"]').nth(1).fill(lastName);
-
-    await page.locator('//input[@value="Search"]').nth(1).click();
+    await leadPage.searchLead(leadData.lastName);
 
 
     // =====================================================
     // 8. VALIDATE UPDATE
     // =====================================================
 
-    await expect(page.locator(`//td[text()="${updatedCompany}"]`).first()).toBeVisible();
+    await leadPage.validateUpdatedLead(
+        leadData.updatedCompany
+    );
 
 
     // =====================================================
     // 9. DELETE LEAD
     // =====================================================
 
-    await page.locator('//a[text()="Leads"]').nth(0).click();
-
-    await page.locator('//input[@name="lastname"]').nth(1).fill(lastName);
-
-    await page.locator('//input[@value="Search"]').nth(1).click();
-
-    // Verify record exists before deleting
-    await expect(page.locator(`//td[text()="${updatedCompany}"]`).last()).toBeVisible();
-
-    // Select record
-    await page.locator('//input[@type="checkbox"]').nth(2).click();
-
-    // Delete
-    await page.locator('//input[@value="Delete"]').click();
+    await leadPage.deleteLead(
+        leadData.lastName,
+        leadData.updatedCompany
+    );
 
 
     // =====================================================
     // 10. VALIDATE DELETION
     // =====================================================
 
-    await expect(page.locator(`//td[text()="${updatedCompany}"]`).first()).toBeHidden();
-
+    await leadPage.validateDeletion(
+        leadData.updatedCompany
+    );
 });

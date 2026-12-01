@@ -1,6 +1,4 @@
 export const loginData = {
-    validUser: {
-        username: 'admin',
-        password: 'admin'
-    }
+    username: 'admin',
+    password: 'admin'
 };

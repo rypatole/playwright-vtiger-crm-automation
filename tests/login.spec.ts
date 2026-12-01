@@ -16,10 +16,9 @@ test('Vtiger Login', async ({ page }) => {
 
     // Login
     await loginPage.login(
-        loginData.validUser.username,
-        loginData.validUser.password
-        
-    );
+    loginData.username,
+    loginData.password
+);
 
     //Verify Successful Login
     await expect(page.getByText('Welcome admin')).toBeVisible();
