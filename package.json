@@ -1,16 +1,25 @@
 {
   "name": "playwright-vtiger-crm-automation",
   "version": "1.0.0",
-  "description": "",
+  "description": "End-to-end UI automation framework using Playwright and TypeScript for Vtiger CRM",
   "main": "index.js",
   "directories": {
     "test": "tests"
   },
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "playwright test",
+    "test:headed": "playwright test --headed",
+    "test:report": "playwright show-report"
   },
-  "keywords": [],
-  "author": "",
+  "keywords": [
+    "playwright",
+    "typescript",
+    "automation",
+    "testing",
+    "vtiger-crm",
+    "qa"
+  ],
+  "author": "Rohit Patole",
   "license": "ISC",
   "type": "commonjs",
   "devDependencies": {
