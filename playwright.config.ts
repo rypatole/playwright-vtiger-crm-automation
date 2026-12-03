@@ -13,7 +13,7 @@ export default defineConfig({
     workers: env.CI ? 1 : undefined,
 
     use: {
-        baseURL: 'http://localhost:100',
+        baseURL: process.env.BASE_URL || 'http://localhost:100',
         trace: 'on-first-retry',
         screenshot: 'only-on-failure',
         video: 'retain-on-failure'
