@@ -1,5 +1,7 @@
 # Playwright Vtiger CRM Automation
 
+![Playwright Tests](https://img.shields.io/badge/Playwright-8%20Tests%20Passing-45ba4b?logo=playwright)
+
 End-to-end UI test automation framework built using **Playwright and TypeScript** for testing core workflows in Vtiger CRM.
 
 The project demonstrates an enterprise-style automation approach using **Page Object Model (POM), Playwright fixtures, dynamic test data, positive and negative testing, test isolation, and HTML reporting**.
