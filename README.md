@@ -2,42 +2,63 @@
 
 ![Playwright Tests](https://img.shields.io/badge/Playwright-8%20Tests%20Passing-45ba4b?logo=playwright)
 
-End-to-end UI test automation framework built using **Playwright and TypeScript** for testing core workflows in Vtiger CRM.
+Enterprise-style UI automation framework built using **Playwright and TypeScript** for testing Vtiger CRM workflows.
 
-The project demonstrates an enterprise-style automation approach using **Page Object Model (POM), Playwright fixtures, dynamic test data, positive and negative testing, test isolation, and HTML reporting**.
+The project demonstrates a maintainable automation architecture using **Page Object Model (POM), Playwright fixtures, dynamic test data, reusable business methods, positive and negative testing, test isolation, environment configuration, reporting, and CI/CD integration**.
 
-## 🚀 Key Features
+---
 
-- Playwright-based browser automation
-- TypeScript implementation
+## Tech Stack
+
+- Playwright
+- TypeScript
+- Node.js
 - Page Object Model (POM)
-- Custom Playwright fixtures
-- Dynamic test data generation
-- Positive and negative test scenarios
-- CRUD workflow automation
-- Reusable page-level actions and assertions
-- Test data separation from test logic
-- Automatic test-data cleanup
-- HTML test reporting
-- Screenshot, video and trace configuration for failures/retries
-- Git-based version control
+- Playwright Fixtures
+- Dynamic Test Data Factory
+- Git
+- GitHub
+- GitHub Actions
+- HTML Test Reporting
+- Visual Studio Code
 
-## 🛠️ Tech Stack
+---
 
-| Technology | Purpose |
-|---|---|
-| Playwright | Browser automation and test execution |
-| TypeScript | Programming language |
-| Node.js | Runtime and package management |
-| Git | Version control |
-| GitHub | Source code repository |
-| VS Code | Development environment |
-| Vtiger CRM 4.2 GA | Application under test |
+## Framework Architecture
 
-## 📁 Project Structure
+```text
+Test Specifications
+        │
+        ▼
+Playwright Fixtures
+        │
+        ├── LoginPage
+        ├── LeadPage
+        └── Test Data Factory
+                │
+                ▼
+          Test Data Models
+                │
+                ▼
+          Vtiger CRM Application
+```
+
+The framework follows a layered approach:
+
+**Tests → Fixtures → Page Objects → Test Data → Application**
+
+This keeps test cases focused on business scenarios while application-specific interaction logic remains encapsulated inside Page Objects.
+
+---
+
+## Project Structure
 
 ```text
 playwright-vtiger-crm-automation/
+│
+├── .github/
+│   └── workflows/
+│       └── playwright.yml
 │
 ├── fixtures/
 │   └── testFixtures.ts
@@ -56,133 +77,193 @@ playwright-vtiger-crm-automation/
 │   ├── lead.spec.ts
 │   └── vtiger-e2e.spec.ts
 │
-├── .gitignore
+├── playwright.config.ts
 ├── package.json
 ├── package-lock.json
-├── playwright.config.ts
+├── .gitignore
 └── README.md
 ```
 
-## 🧱 Framework Architecture
+---
 
-The framework follows a layered architecture:
-
-```text
-Test Specification
-       │
-       ▼
-Playwright Fixtures
-       │
-       ▼
-Page Objects
-       │
-       ▼
-Test Data / Data Factory
-       │
-       ▼
-Vtiger CRM Application
-```
-
-### Test Layer
-
-Contains business-level test scenarios and validations.
-
-### Fixture Layer
-
-`testFixtures.ts` provides reusable instances of:
-
-- LoginPage
-- LeadPage
-- Lead test data
-
-This keeps test specifications clean and reduces repetitive setup code.
-
-### Page Object Layer
-
-Page classes encapsulate:
-
-- Locators
-- Page interactions
-- Reusable workflows
-- Page-level validations
-
-This separates application interaction logic from test scenarios.
-
-### Test Data Layer
-
-Test data is maintained separately from test logic.
-
-`leadDataFactory.ts` generates unique lead information for each test execution, reducing the possibility of test-data collisions.
-
-## 🧪 Automated Test Scenarios
+## Automated Scenarios
 
 ### Login
 
-- Successful login with valid credentials
-- Login failure with invalid password
-- Login failure with invalid username
-- Login failure with invalid username and password
+- Valid login
+- Invalid username
+- Invalid password
+- Invalid username and password
 
 ### Lead Management
 
-- Create a new lead
-- Validate created lead details
+- Create a lead
+- Validate created lead
 - Search for an existing lead
-- Edit an existing lead
-- Validate updated lead information
+- Edit a lead
+- Validate updated lead
 - Delete a lead
-- Validate successful deletion
-- Attempt to create a lead without a last name
-- Search for a non-existing lead
+- Validate deletion
 
-## 🔄 End-to-End CRUD Workflow
+### Negative Testing
 
-The primary lead-management test validates the complete workflow:
+- Prevent lead creation without Last Name
+- Search for a non-existing lead and verify no results
 
-```text
-Create Lead
-    ↓
-Validate Lead
-    ↓
-Search Lead
-    ↓
-Edit Lead
-    ↓
-Validate Update
-    ↓
-Delete Lead
-    ↓
-Validate Deletion
+---
+
+## Key Framework Features
+
+### Page Object Model
+
+Application interactions are encapsulated inside dedicated Page Object classes.
+
+Examples:
+
+- `LoginPage`
+- `LeadPage`
+
+This reduces duplication and keeps test specifications focused on business workflows.
+
+---
+
+### Playwright Fixtures
+
+Custom fixtures provide reusable framework objects and test data to test cases.
+
+Example:
+
+```typescript
+test('Create lead', async ({ loginPage, leadPage, leadData }) => {
+    // test scenario
+});
 ```
 
-## 🧹 Test Isolation & Cleanup
+This avoids repeatedly creating Page Object and test-data instances inside individual tests.
 
-The framework generates unique test data using a timestamp-based data factory.
+---
+
+### Dynamic Test Data
+
+Lead test data is generated dynamically using a data factory.
+
+```typescript
+const uniqueId = Date.now();
+```
+
+This prevents repeated test execution from using the same lead data.
 
 Example:
 
 ```text
-Patil_1764750000000
-Moneykarma_1764750000000
+Patil_1760000000000
+Moneykarma_1760000000000
 ```
 
-The framework also performs cleanup after lead-management tests to prevent test data from accumulating in the application.
+---
 
-This makes repeated test execution more reliable.
+### Test Isolation and Cleanup
 
-## ▶️ Installation
+The framework performs cleanup after lead-related tests using an `afterEach` hook.
 
-Clone the repository and navigate to the project directory:
+This helps prevent test data created during execution from affecting subsequent test runs.
 
-```bash
-git clone <repository-url>
-cd playwright-vtiger-crm-automation
+---
+
+### Positive and Negative Testing
+
+The framework includes both successful business workflows and validation/error scenarios.
+
+This demonstrates testing beyond the happy path and verifies application behavior under invalid conditions.
+
+---
+
+## Environment Configuration
+
+The application URL is configurable through the `BASE_URL` environment variable.
+
+The default configuration is:
+
+```text
+http://localhost:100
 ```
 
-Install dependencies:
+The Playwright configuration uses:
+
+```typescript
+baseURL: process.env.BASE_URL || 'http://localhost:100'
+```
+
+This allows the same test suite to target different environments without changing the test cases.
+
+Example:
+
+```powershell
+$env:BASE_URL="http://localhost:100"
+npm test
+```
+
+For another accessible environment:
+
+```powershell
+$env:BASE_URL="http://test-environment"
+npm test
+```
+
+---
+
+## Prerequisites
+
+To execute the complete UI test suite locally, the following are required:
+
+- Node.js 20+
+- npm
+- Playwright
+- Vtiger CRM 4.2 GA
+- Vtiger CRM running and accessible through the configured `BASE_URL`
+
+The current project uses:
+
+```text
+http://localhost:100
+```
+
+as the default application URL.
+
+---
+
+## How to Evaluate This Project
+
+This repository is primarily designed as a **test automation framework and code-quality demonstration**.
+
+The automated tests interact with a locally installed instance of **Vtiger CRM 4.2 GA**.
+
+A reviewer does **not** need to have Vtiger CRM installed to evaluate the framework architecture and implementation.
+
+The repository demonstrates:
+
+- Page Object Model implementation
+- Playwright fixtures
+- Test-data factory
+- Reusable business-level methods
+- Positive and negative test scenarios
+- Assertions and validation strategy
+- Test isolation and cleanup
+- Environment-based configuration
+- Playwright configuration
+- GitHub Actions workflow
+- HTML reporting configuration
+
+To execute the complete UI suite, Vtiger CRM must be available at the configured `BASE_URL`.
+
+---
+
+## Installation
+
+Clone the repository and install dependencies:
 
 ```bash
-npm install
+npm ci
 ```
 
 Install Playwright browsers:
@@ -191,12 +272,20 @@ Install Playwright browsers:
 npx playwright install
 ```
 
-## ▶️ Running Tests
+---
+
+## Execute Tests
 
 Run the complete test suite:
 
 ```bash
-npx playwright test
+npm test
+```
+
+Run a specific test file:
+
+```bash
+npx playwright test tests/login.spec.ts
 ```
 
 Run tests in headed mode:
@@ -205,117 +294,110 @@ Run tests in headed mode:
 npx playwright test --headed
 ```
 
-Run a specific test file:
+---
 
-```bash
-npx playwright test tests/lead.spec.ts
-```
+## Test Reporting
 
-Run the login tests:
+The project uses the Playwright HTML reporter.
 
-```bash
-npx playwright test tests/login.spec.ts
-```
-
-## 📊 Test Reporting
-
-The framework uses the Playwright HTML reporter.
-
-After execution, open the report using:
+After execution, the report can be opened using:
 
 ```bash
 npx playwright show-report
 ```
 
-The report provides:
+The framework is configured to capture:
 
-- Test execution status
-- Execution duration
-- Test-level details
-- Failure information
-- Screenshots/videos/traces when configured and available
-
-### Current Test Status
-
-Latest local execution:
-
-```text
-Total Tests: 8
-Passed:       8
-Failed:       0
-Flaky:        0
-Skipped:      0
-Execution:    ~28.7 seconds
-```
-
-## ⚙️ Playwright Configuration
-
-The framework is configured with:
-
-- Base URL
-- HTML reporting
-- Retry support in CI
-- Single worker in CI
-- Trace collection on first retry
 - Screenshots on failure
-- Video retention on failure
-
-This configuration is defined in:
-
-```text
-playwright.config.ts
-```
-
-## 🔐 Test Data & Configuration
-
-Test data is separated from test implementation.
-
-Sensitive or environment-specific values should not be committed to Git.
-
-The repository excludes environment files through `.gitignore`:
-
-```text
-.env
-```
-
-## 🎯 Engineering Practices Demonstrated
-
-This project demonstrates several practices relevant to modern Quality Engineering:
-
-- Maintainable Page Object Model
-- Reusable Playwright fixtures
-- Separation of test data and test logic
-- Dynamic test-data generation
-- Positive and negative testing
-- End-to-end business workflow validation
-- Test isolation and cleanup
-- Reusable page-level assertions
-- Failure diagnostics
-- Git-based version control
-- Automated test reporting
-
-## 🚧 Future Enhancements
-
-Planned improvements include:
-
-- GitHub Actions CI/CD integration
-- API automation
-- Cross-browser execution
-- Environment-based configuration
-- Parallel execution strategy
-- Enhanced test tagging
-- API/UI hybrid test coverage
-- AI-assisted test generation and analysis
-- LLM evaluation and AI quality engineering capabilities
-
-## 👤 Author
-
-**Rohit Patole**
-
-QA / Quality Engineering professional with extensive experience in software testing, test automation, QA leadership, and end-to-end delivery.
-
-This project is part of a broader transition toward **AI Quality Engineering and AI-driven test automation**.
+- Traces on first retry
+- Videos on failure/retry configuration
 
 ---
 
-⭐ If you find this project useful, consider giving the repository a star.
+## CI/CD
+
+The repository includes a GitHub Actions workflow:
+
+```text
+.github/workflows/playwright.yml
+```
+
+The workflow demonstrates:
+
+- Source checkout
+- Node.js setup
+- Dependency installation
+- Playwright browser installation
+- Test execution
+- Playwright report artifact upload
+
+### Environment Consideration
+
+The current Vtiger CRM application is a locally installed legacy application.
+
+Therefore, a GitHub-hosted runner cannot directly access the developer's local:
+
+```text
+http://localhost:100
+```
+
+The GitHub Actions workflow is included to demonstrate CI/CD integration and environment-aware test execution.
+
+For fully automated CI execution of the UI suite, Vtiger CRM would need to be deployed to an environment accessible by the GitHub Actions runner, or the workflow would need to use an execution environment with access to the application.
+
+The automation framework itself is environment-independent through the `BASE_URL` configuration.
+
+---
+
+## Engineering Practices Demonstrated
+
+This project demonstrates practical automation engineering practices including:
+
+- Page Object Model
+- Reusable business-level methods
+- Custom Playwright fixtures
+- Dynamic test data
+- Test isolation and cleanup
+- Positive and negative testing
+- Environment-based configuration
+- Business-focused assertions
+- HTML reporting
+- Failure artifacts
+- Git version control
+- GitHub repository management
+- GitHub Actions workflow design
+
+---
+
+## Future Enhancements
+
+Potential future improvements include:
+
+- API automation
+- Database validation
+- Cross-browser execution
+- Parallel execution optimization
+- Environment-specific configuration
+- Test tagging
+- Enhanced CI/CD execution against a shared test environment
+- API/UI test integration
+- AI-assisted test generation and test analysis
+- LLM evaluation and AI quality engineering capabilities
+
+---
+
+## Author
+
+**Rohit Patole**
+
+QA / Quality Engineering Professional with experience in:
+
+- Software Testing
+- Test Automation
+- API Testing
+- QA Leadership
+- Agile / Scrum
+- CI/CD
+- Quality Engineering
+
+This project is part of an ongoing transition toward **AI Quality Engineering and AI-driven test automation**.
