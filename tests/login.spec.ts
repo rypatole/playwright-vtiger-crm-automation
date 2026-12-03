@@ -1,25 +1,49 @@
 import { test, expect } from '@playwright/test';
 import { LoginPage } from '../pages/loginPage';
-import { loginData } from '../test-data/loginData';
 
-test('Vtiger Login', async ({ page }) => {
+test('User should be able to login successfully', async ({ page }) => {
 
     const loginPage = new LoginPage(page);
 
-    // Navigate to Vtiger CRM
     await loginPage.navigate();
 
-    // Verify application title
-    await expect(page).toHaveTitle(
-        'vtiger CRM - Commercial Open Source CRM'
-    );
+    await loginPage.login('admin', 'admin');
 
-    // Login
-    await loginPage.login(
-    loginData.username,
-    loginData.password
-);
+    await expect(page).toHaveURL(/index\.php/);
 
-    //Verify Successful Login
     await expect(page.getByText('Welcome admin')).toBeVisible();
+});
+
+
+test('User should not be able to login with invalid password', async ({ page }) => {
+
+    const loginPage = new LoginPage(page);
+
+    await loginPage.navigate();
+
+    await loginPage.login('admin', 'wrongpassword');
+
+    await expect(loginPage.loginError).toBeVisible();
+});
+
+test('User should not be able to login with invalid username', async ({ page }) => {
+
+    const loginPage = new LoginPage(page);
+
+    await loginPage.navigate();
+
+    await loginPage.login('wronguser', 'admin');
+
+    await expect(loginPage.loginError).toBeVisible();
+});
+
+test('User should not be able to login with invalid username and password', async ({ page }) => {
+
+    const loginPage = new LoginPage(page);
+
+    await loginPage.navigate();
+
+    await loginPage.login('wronguser', 'wrongpassword');
+
+    await expect(loginPage.loginError).toBeVisible();
 });

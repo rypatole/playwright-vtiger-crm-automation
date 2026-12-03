@@ -1,35 +1,23 @@
-import { defineConfig, devices } from '@playwright/test';
+import { defineConfig } from '@playwright/test';
+import { env } from 'node:process';
 
 export default defineConfig({
-  testDir: './tests',
+    testDir: './tests',
 
-  fullyParallel: false,
+    fullyParallel: false,
 
-  forbidOnly: !!process.env.CI,
+    forbidOnly: !!env.CI,
 
-  retries: process.env.CI ? 2 : 0,
+    retries: env.CI ? 2 : 0,
 
-  workers: process.env.CI ? 1 : undefined,
+    workers: env.CI ? 1 : undefined,
 
-  reporter: [
-    ['html', { open: 'never' }],
-    ['list']
-  ],
+    use: {
+        baseURL: 'http://localhost:100',
+        trace: 'on-first-retry',
+        screenshot: 'only-on-failure',
+        video: 'retain-on-failure'
+    },
 
-  use: {
-    baseURL: 'http://localhost:100/',
-    headless: true,
-    screenshot: 'only-on-failure',
-    video: 'retain-on-failure',
-    trace: 'on-first-retry'
-  },
-
-  projects: [
-    {
-      name: 'chromium',
-      use: {
-        ...devices['Desktop Chrome']
-      }
-    }
-  ]
+    reporter: 'html'
 });

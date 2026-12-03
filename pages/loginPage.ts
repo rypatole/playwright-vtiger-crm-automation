@@ -1,38 +1,33 @@
 import { Page, Locator } from '@playwright/test';
 
 export class LoginPage {
-    readonly page: Page;
-    readonly usernameInput: Locator;
-    readonly passwordInput: Locator;
-    readonly loginButton: Locator;
 
-    constructor(page: Page) {
-        this.page = page;
+    readonly loginError: Locator;
 
-        this.usernameInput = page.locator('//input[@name="user_name"]');
-        this.passwordInput = page.locator('//input[@name="user_password"]');
-        this.loginButton = page.locator('//input[@name="Login"]');
+    constructor(private page: Page) {
+
+        this.loginError = page.getByText(
+            'You must specify a valid username and password.'
+        );
     }
 
     async navigate() {
-        await this.page.goto('http://localhost:100/');
-    }
 
-    async enterUsername(username: string) {
-        await this.usernameInput.fill(username);
-    }
-
-    async enterPassword(password: string) {
-        await this.passwordInput.fill(password);
-    }
-
-    async clickLogin() {
-        await this.loginButton.click();
+        await this.page.goto('/');
     }
 
     async login(username: string, password: string) {
-        await this.enterUsername(username);
-        await this.enterPassword(password);
-        await this.clickLogin();
+
+        await this.page
+            .locator("//input[@name='user_name']")
+            .fill(username);
+
+        await this.page
+            .locator("//input[@name='user_password']")
+            .fill(password);
+
+        await this.page
+            .locator('//input[@name="Login"]')
+            .click();
     }
 }

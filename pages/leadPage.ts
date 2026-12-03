@@ -1,80 +1,165 @@
-import { Page, expect } from '@playwright/test';
+import { Page, Locator, expect } from '@playwright/test';
+import { LeadData } from '../test-data/leadData';
 
 export class LeadPage {
 
-    constructor(private page: Page) {}
+    // Locators
+    readonly companyInput: Locator;
+    readonly lastNameSearchInput: Locator;
+    readonly leadsLink: Locator;
+    readonly searchButton: Locator;
+
+    readonly salutationDropdown: Locator;
+    readonly lastNameInput: Locator;
+    readonly phoneInput: Locator;
+    readonly mobileInput: Locator;
+    readonly designationInput: Locator;
+    readonly faxInput: Locator;
+    readonly emailInput: Locator;
+    readonly leadSourceDropdown: Locator;
+    readonly industryDropdown: Locator;
+    readonly websiteInput: Locator;
+    readonly leadStatusDropdown: Locator;
+    readonly ratingDropdown: Locator;
+    readonly leadTypeRadio: Locator;
+    readonly saveButton: Locator;
+
+    readonly editLink: Locator;
+    readonly deleteCheckbox: Locator;
+    readonly deleteButton: Locator;
+
+    constructor(private page: Page) {
+
+        // Create Lead
+        this.salutationDropdown =
+            page.locator('//select[@name="salutationtype"]');
+
+        this.lastNameInput =
+            page.locator('//input[@name="lastname"]');
+
+        this.companyInput =
+            page.locator('//input[@name="company"]');
+
+        this.phoneInput =
+            page.locator('//input[@name="phone"]');
+
+        this.mobileInput =
+            page.locator('//input[@name="mobile"]');
+
+        this.designationInput =
+            page.locator('//input[@name="designation"]');
+
+        this.faxInput =
+            page.locator('//input[@name="fax"]');
+
+        this.emailInput =
+            page.locator('//input[@name="email"]');
+
+        this.leadSourceDropdown =
+            page.locator('//select[@name="leadsource"]');
+
+        this.industryDropdown =
+            page.locator('//select[@name="industry"]');
+
+        this.websiteInput =
+            page.locator('//input[@name="website"]');
+
+        this.leadStatusDropdown =
+            page.locator('//select[@name="leadstatus"]');
+
+        this.ratingDropdown =
+            page.locator('//select[@name="rating"]');
+
+        this.leadTypeRadio =
+            page.locator('//input[@value="T"]');
+
+        this.saveButton =
+            page.locator(
+                '//input[@name="button" and normalize-space(@value)="Save"]'
+            ).last();
+
+        // Search Lead
+        this.leadsLink =
+            page.locator('//a[text()="Leads"]').nth(0);
+
+        this.lastNameSearchInput =
+            page.locator('//input[@name="lastname"]').nth(1);
+
+        this.searchButton =
+            page.locator(
+                '//input[@type="submit" and @value="Search"]'
+            );
+
+        // Edit Lead
+        this.editLink =
+            page.getByText('edit', { exact: true }).first();
+
+        // Delete Lead
+        this.deleteCheckbox =
+            page.locator('//input[@type="checkbox"]').nth(2);
+
+        this.deleteButton =
+            page.locator('//input[@value="Delete"]');
+    }
 
     // Navigate to New Lead
-    async clickNewLead() {await this.page.getByText('New Lead').click();
+    async clickNewLead() {
+
+        await this.page
+            .getByText('New Lead')
+            .click();
     }
 
     // Create Lead
-    async createLead(data: any) {
+    async createLead(data: LeadData) {
 
-        await this.page
-            .locator('//select[@name="salutationtype"]')
-            .selectOption('Mr.');
+        await this.salutationDropdown.selectOption('Mr.');
 
-        await this.page
-            .locator('//input[@name="lastname"]')
-            .fill(data.lastName);
+        await this.lastNameInput.fill(data.lastName);
 
-        await this.page
-            .locator('//input[@name="company"]')
-            .fill(data.company);
+        await this.companyInput.fill(data.company);
 
-        await this.page
-            .locator('//input[@name="phone"]')
-            .fill(data.phone);
+        await this.phoneInput.fill(data.phone);
 
-        await this.page
-            .locator('//input[@name="mobile"]')
-            .fill(data.mobile);
+        await this.mobileInput.fill(data.mobile);
 
-        await this.page
-            .locator('//input[@name="designation"]')
-            .fill(data.designation);
+        await this.designationInput.fill(data.designation);
 
-        await this.page
-            .locator('//input[@name="fax"]')
-            .fill(data.fax);
+        await this.faxInput.fill(data.fax);
 
-        await this.page
-            .locator('//input[@name="email"]')
-            .fill(data.email);
+        await this.emailInput.fill(data.email);
 
-        await this.page
-            .locator('//select[@name="leadsource"]')
+        await this.leadSourceDropdown
             .selectOption({ label: data.leadSource });
 
-        await this.page
-            .locator('//select[@name="industry"]')
-            .selectOption({ index: 2 });
+        await this.industryDropdown
+            .selectOption({ label: data.industry });
 
-        await this.page
-            .locator('//input[@name="website"]')
-            .fill(data.website);
+        await this.websiteInput.fill(data.website);
 
-        await this.page
-            .locator('//select[@name="leadstatus"]')
+        await this.leadStatusDropdown
             .selectOption(data.leadStatus);
 
-        await this.page
-            .locator('//select[@name="rating"]')
+        await this.ratingDropdown
             .selectOption(data.rating);
 
-        await this.page
-            .locator('//input[@value="T"]')
-            .click();
+        await this.leadTypeRadio.click();
 
-        await this.page
-            .locator('//input[@name="button"]')
-            .nth(2)
-            .click();
+        await this.saveButton.click();
     }
 
+    async createLeadExpectingValidation(data: LeadData, expectedMessage: string) {
+
+    this.page.once('dialog', async dialog => {
+        await expect(dialog.message()).toBe(expectedMessage);
+        await dialog.accept();
+    });
+
+    await this.createLead(data);
+}
+
     // Validate created lead
-    async validateLead(data: any) {
+    async validateLead(data: LeadData) {
 
         await expect(
             this.page.locator(
@@ -89,26 +174,17 @@ export class LeadPage {
         ).toHaveText(data.company);
     }
 
-    // Search lead
+    // Search Lead
     async searchLead(lastName: string) {
 
-        await this.page
-            .locator('//a[text()="Leads"]')
-            .nth(0)
-            .click();
+        await this.leadsLink.click();
 
-        await this.page
-            .locator('//input[@name="lastname"]')
-            .nth(1)
-            .fill(lastName);
+        await this.lastNameSearchInput.fill(lastName);
 
-        await this.page
-            .locator('//input[@value="Search"]')
-            .nth(1)
-            .click();
+        await this.searchButton.click();
     }
 
-    // Validate search result
+    // Validate Search Result
     async validateSearchResult(company: string) {
 
         await expect(
@@ -116,33 +192,30 @@ export class LeadPage {
         ).toBeVisible();
     }
 
-    // Edit lead
+    async validateNoSearchResults(lastName: string) {
+    await expect(
+        this.page.locator('td').filter({ hasText: lastName })
+    ).toHaveCount(0);
+}
+
+    // Edit Lead
     async editLead(updatedCompany: string) {
 
-        await this.page
-            .locator('//a[text()="edit"]')
-            .first()
-            .click();
+        await this.editLink.click();
 
-        await this.page
-            .locator('//input[@name="company"]')
-            .fill(updatedCompany);
+        await this.companyInput.fill(updatedCompany);
 
-        await this.page
-            .locator('//input[@name="button"]')
-            .nth(2)
-            .click();
+        await this.saveButton.click();
     }
 
-    // Validate updated lead
+    // Validate Updated Lead
     async validateUpdatedLead(updatedCompany: string) {
+    await expect(
+        this.page.locator(`//td[text()="${updatedCompany}"]`).first()
+    ).toBeVisible();
+}
 
-        await expect(
-            this.page.locator(`//td[text()="${updatedCompany}"]`).first()
-        ).toBeVisible();
-    }
-
-    // Delete lead
+    // Delete Lead
     async deleteLead(lastName: string, company: string) {
 
         await this.searchLead(lastName);
@@ -151,17 +224,27 @@ export class LeadPage {
             this.page.locator(`//td[text()="${company}"]`).last()
         ).toBeVisible();
 
-        await this.page
-            .locator('//input[@type="checkbox"]')
-            .nth(2)
-            .click();
+        await this.deleteCheckbox.click();
 
-        await this.page
-            .locator('//input[@value="Delete"]')
-            .click();
+        await this.deleteButton.click();
     }
 
-    // Validate deletion
+    // Delete Lead If Exists
+async deleteLeadIfExists(lastName: string, company: string) {
+
+    await this.searchLead(lastName);
+
+    const lead = this.page.locator(
+        `//td[text()="${company}"]`
+    ).last();
+
+    if (await lead.isVisible()) {
+        await this.deleteCheckbox.click();
+        await this.deleteButton.click();
+    }
+}
+
+    // Validate Deletion
     async validateDeletion(company: string) {
 
         await expect(
